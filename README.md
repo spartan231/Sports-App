@@ -29,7 +29,7 @@ Built for Intro to Software Engineering by Howard Miller, Avery Reynolds, Sunay 
    ```
 2. Copy `.env.example` to `.env` and fill in `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`. They're under Supabase → Project Settings → API.
 3. In the Supabase SQL editor, run the files in `supabase/migrations/` in this order:
-   `init_schema.sql` → `user-favorites.sql` → `favorites-cap.sql` → `followed-games.sql` → `standings.sql` → `admin-rls.sql` → `chat.sql`
+   `init_schema.sql` → `user-favorites.sql` → `favorites-cap.sql` → `followed-games.sql` → `standings.sql` → `admin-rls.sql` → `chat.sql` → `followed-games-own.sql`
 4. Load the data:
    ```bash
    uv run supabase/scripts/populate_teams.py
@@ -43,6 +43,11 @@ Built for Intro to Software Engineering by Howard Miller, Avery Reynolds, Sunay 
 6. Sign up in the app, then make yourself an admin in the SQL editor:
    ```sql
    update public.profiles set role = 'admin' where username = '<your username>';
+   ```
+   Sign out and back in to see the **Users** button. The app checks your role once per sign-in.
+7. Run the tests from `flet-app/` (they don't need Supabase):
+   ```bash
+   uv run pytest
    ```
 
 ### Daily standings refresh
