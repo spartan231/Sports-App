@@ -8,12 +8,12 @@ from db.admin import is_admin
 
 POLL_SECONDS = 2
 
-
 def _time_label(created_at: str) -> str:
     try:
         return datetime.fromisoformat(created_at).astimezone().strftime("%b %d, %I:%M %p")
     except ValueError:
         return ""
+
 
 
 def chat_view(page: ft.Page) -> ft.View:
