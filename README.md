@@ -9,6 +9,7 @@ Built for Intro to Software Engineering by Howard Miller, Avery Reynolds, Sunay 
 - Two roles: **member** and **admin** (admins can list users, change roles and delete users)
 - Follow and unfollow up to 5 NFL or FBS teams (the limit is enforced in the database)
 - Followed-games view, upcoming-games query and daily standings
+- General chat room for all signed-in users (delete your own messages; admins can delete any)
 - About 168 teams loaded from ESPN with logos, colors and conferences
 
 ## Tech stack
@@ -28,7 +29,7 @@ Built for Intro to Software Engineering by Howard Miller, Avery Reynolds, Sunay 
    ```
 2. Copy `.env.example` to `.env` and fill in `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`. They're under Supabase → Project Settings → API.
 3. In the Supabase SQL editor, run the files in `supabase/migrations/` in this order:
-   `init_schema.sql` → `user-favorites.sql` → `favorites-cap.sql` → `followed-games.sql` → `standings.sql` → `admin-rls.sql`
+   `init_schema.sql` → `user-favorites.sql` → `favorites-cap.sql` → `followed-games.sql` → `standings.sql` → `admin-rls.sql` → `chat.sql`
 4. Load the data:
    ```bash
    uv run supabase/scripts/populate_teams.py

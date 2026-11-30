@@ -1,8 +1,9 @@
 import flet as ft
 
+from chat import chat_view
 from signin import signin_view
 from signup import signup_view
-from supabase_client import supabase
+from supabase_client import close_client, supabase
 
 PUBLIC_ROUTES = ["/", "/signup"]
 
@@ -26,20 +27,27 @@ def main(page: ft.Page):
         page.route = route
 
         page.views.clear()
-        if page.route == "/home":
+        if page.route in ("/home", "/chat"):
             # Temporary placeholder until home screen is implemented
             page.views.append(ft.View(route="/home", controls=[
                 ft.Text("Signed in!"),
+                ft.Button("General Chat", icon=ft.Icons.CHAT, on_click=go_to_chat),
                 ft.Button("Sign Out", on_click=sign_out),
             ]))
+            if page.route == "/chat":
+                page.views.append(chat_view(page))
         else:
             page.views.append(signin_view(page))
             if page.route == "/signup":
                 page.views.append(signup_view(page))
         page.update()
 
+    async def go_to_chat(e):
+        await page.push_route("/chat")
+
     async def sign_out(e):
-        supabase.auth.sign_out()
+        # "local" signs out this window only, not the user's other devices
+        supabase.auth.sign_out({"scope": "local"})
         await page.push_route("/")
 
     async def view_pop(e):
@@ -48,6 +56,7 @@ def main(page: ft.Page):
 
     page.on_route_change = route_change
     page.on_view_pop = view_pop
+    page.on_close = lambda e: close_client(page)
     route_change()
 
 
