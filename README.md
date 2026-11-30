@@ -1,32 +1,48 @@
-# Sports-App
-## Intro to SWE Sports App
-### Course Specifications:
-- Implements **user authentication** with at least two distinct user types (e.g., **administrator**
-and **member**)
-  - admin will be able to manage users (add or remove of users)
-  - member will be able to use the app
-- Implements a dynamic database of user and item data
-    - Store users
-    - Authicate
-    - API sports (api sports io)
-      - Limit 100 request per day
-- Implements one or more “operations” involving some form of frontend-backend-database
-communication
-  - User sign in (SSO?)
-  - Pulling the sports data from user request and displaying on the frontend
-  - Pull all at once at the start -> store in the DB
-  - Refresh every 24hrs  
-### Course Expectations:
-- Databases can use any existing dataset or have dummy data. Databases using datasets
-should have at least 100 items. There can be exceptions based on the specific project.
-  - From the API
-- New User creation/registration should be available
-  - User sign on
-- UI design should contain elements commonly found or expected such as a user profile,
-login, and logout.
- - Basic UI
- - Pull stats
- - Logos come from API
-- Consideration for design aesthetics
-- System should be dynamic and responsive
-  - Maybe make a mobile and computer responsive
+# Sports App
+
+A cross-platform football tracker for NFL and FBS college fans. Follow up to 5 teams and see their games and standings in one place.
+
+Built for Intro to Software Engineering by Howard Miller, Avery Reynolds, Sunay Kanade and Ryan Anteen.
+
+## Features
+- Sign up, sign in and sign out (Supabase Auth); only signed-in users can reach app pages
+- Two roles: **member** and **admin** (admins can list users, change roles and delete users)
+- Follow and unfollow up to 5 NFL or FBS teams (the limit is enforced in the database)
+- Followed-games view, upcoming-games query and daily standings
+- About 168 teams loaded from ESPN with logos, colors and conferences
+
+## Tech stack
+| Part | Technology |
+| --- | --- |
+| Client | Python 3.10+, [Flet](https://flet.dev) (desktop, web, mobile) |
+| Backend | [Supabase](https://supabase.com) (PostgreSQL, Auth, Row Level Security) |
+| Data source | ESPN public API (no key needed) |
+| Scheduling | GitHub Actions, daily at 10:00 UTC |
+| Tooling | [uv](https://docs.astral.sh/uv/), pytest |
+
+## Setup
+1. Clone the repo:
+   ```bash
+   git clone https://github.com/spartan231/Sports-App.git
+   cd Sports-App
+   ```
+2. Copy `.env.example` to `.env` and fill in `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`. They're under Supabase → Project Settings → API.
+3. In the Supabase SQL editor, run the files in `supabase/migrations/` in this order:
+   `init_schema.sql` → `user-favorites.sql` → `favorites-cap.sql` → `followed-games.sql` → `standings.sql` → `admin-rls.sql`
+4. Load the data:
+   ```bash
+   uv run supabase/scripts/populate_teams.py
+   uv run supabase/scripts/fetch_standings.py
+   ```
+5. Run the app from `flet-app/`:
+   ```bash
+   uv run flet run          # desktop
+   uv run flet run --web    # browser
+   ```
+6. Sign up in the app, then make yourself an admin in the SQL editor:
+   ```sql
+   update public.profiles set role = 'admin' where username = '<your username>';
+   ```
+
+### Daily standings refresh
+To turn on the daily refresh, add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as repository secrets (Settings → Secrets and variables → Actions). The **Daily standings** workflow then runs every day, and you can also start it by hand from the Actions tab.
