@@ -34,6 +34,7 @@ Built for Intro to Software Engineering by Howard Miller, Avery Reynolds, Sunay 
    ```bash
    uv run supabase/scripts/populate_teams.py
    uv run supabase/scripts/fetch_standings.py
+   uv run supabase/scripts/poll_scores.py
    ```
 5. Run the app from `flet-app/`:
    ```bash
@@ -52,3 +53,6 @@ Built for Intro to Software Engineering by Howard Miller, Avery Reynolds, Sunay 
 
 ### Daily standings refresh
 To turn on the daily refresh, add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as repository secrets (Settings → Secrets and variables → Actions). The **Daily standings** workflow then runs every day, and you can also start it by hand from the Actions tab.
+
+### Live scores
+The **Live scores** workflow uses the same two secrets. Every 10 minutes it runs `poll_scores.py`, which copies the current week's NFL and FBS games and scores from ESPN into `cached_games`. GitHub can start scheduled runs a few minutes late, so scores may lag by about 10–15 minutes.
