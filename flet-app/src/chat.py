@@ -4,7 +4,7 @@ from datetime import datetime
 import flet as ft
 
 from db import chat
-from db.admin import is_admin
+from db.admin import current_is_admin
 
 POLL_SECONDS = 2
 
@@ -18,7 +18,7 @@ def _time_label(created_at: str) -> str:
 
 def chat_view(page: ft.Page) -> ft.View:
     me = chat.current_user_id()
-    admin = is_admin()
+    admin = current_is_admin()
     shown_ids: list[int] = []
 
     messages = ft.ListView(expand=True, spacing=8, auto_scroll=True, padding=10)
