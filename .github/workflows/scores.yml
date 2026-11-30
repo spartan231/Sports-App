@@ -1,0 +1,22 @@
+name: Live scores
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"  # every 10 minutes (GitHub may run it a few minutes late)
+  workflow_dispatch:         # adds a "Run workflow" button for manual runs
+
+# If one run is still going when the next starts, queue the new one instead of overlapping
+concurrency:
+  group: live-scores
+  cancel-in-progress: false
+
+jobs:
+  scores:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run supabase/scripts/poll_scores.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
