@@ -44,6 +44,11 @@ Built for Intro to Software Engineering by Howard Miller, Avery Reynolds, Sunay 
    ```sql
    update public.profiles set role = 'admin' where username = '<your username>';
    ```
+   Sign out and back in to see the **Users** button. The app checks your role once per sign-in.
+7. Run the tests from `flet-app/` (they don't need Supabase):
+   ```bash
+   uv run pytest
+   ```
 
 ### Daily standings refresh
 To turn on the daily refresh, add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as repository secrets (Settings → Secrets and variables → Actions). The **Daily standings** workflow then runs every day, and you can also start it by hand from the Actions tab.
