@@ -1,7 +1,8 @@
 import flet as ft
 
+from admin_users import users_view
 from chat import chat_view
-from db.admin import forget_role
+from db.admin import current_is_admin, forget_role
 from signin import signin_view
 from signup import signup_view
 from supabase_client import close_client, supabase
@@ -29,18 +30,27 @@ def main(page: ft.Page):
             route = "/"
         elif route in PUBLIC_ROUTES and logged_in:
             route = "/home"
+        elif route == "/teams" and not current_is_admin():
+            # Members will get their favorite teams view at /teams; until
+            # it's built, send them home
+            route = "/home"
         page.route = route
 
         page.views.clear()
-        if page.route in ("/home", "/chat"):
+        if page.route in ("/home", "/chat", "/teams"):
             # Temporary placeholder until home screen is implemented
             page.views.append(ft.View(route="/home", controls=[
                 ft.Text("Signed in!"),
                 ft.Button("General Chat", icon=ft.Icons.CHAT, on_click=go_to_chat),
+                ft.Button("Users", icon=ft.Icons.GROUP, on_click=go_to_teams,
+                          visible=current_is_admin()),
                 ft.Button("Sign Out", on_click=sign_out),
             ]))
             if page.route == "/chat":
                 page.views.append(chat_view(page))
+            elif page.route == "/teams":
+                # Admins manage users here instead of following teams
+                page.views.append(users_view(page))
         else:
             page.views.append(signin_view(page))
             if page.route == "/signup":
@@ -49,6 +59,9 @@ def main(page: ft.Page):
 
     async def go_to_chat(e):
         await page.push_route("/chat")
+
+    async def go_to_teams(e):
+        await page.push_route("/teams")
 
     async def sign_out(e):
         # "local" signs out this window only, not the user's other devices
