@@ -1,5 +1,6 @@
 from datetime import datetime, timezone, timedelta
 
+from db.favorites import current_user_id
 from supabase_client import supabase
 
 TEAM_FIELDS = "id, display_name, abbreviation, logo_url, color"
@@ -16,6 +17,8 @@ def followed_teams():
     rows = (
         supabase.table("user_favorites")
         .select("teams(id, display_name, abbreviation, logo_url, color, league)")
+        # Admins can read every user's favorites, so filter to the caller's
+        .eq("user_id", current_user_id())
         .execute()
         .data
     )
