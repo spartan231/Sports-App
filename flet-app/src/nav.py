@@ -14,7 +14,8 @@ def bottom_nav(page: ft.Page, current_route: str) -> ft.NavigationBar:
     async def on_change(e):
         route = TABS[e.control.selected_index][0]
         if route == "/logout":
-            supabase.auth.sign_out()
+            # "local" signs out this window only, not the user's other devices
+            supabase.auth.sign_out({"scope": "local"})
             route = "/"
         await page.push_route(route)
 

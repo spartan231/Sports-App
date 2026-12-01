@@ -1,6 +1,6 @@
 import flet as ft
 from nav import bottom_nav
-from supabase_client import supabase
+from db.admin import current_is_admin
 from db.games import followed_teams, games_this_week
 from datetime import datetime
 from db.standings import group_standings
@@ -96,6 +96,12 @@ def home_view(page: ft.Page) -> ft.View:
         render_standings()
         page.update()
 
+    async def go_to_chat(e):
+        await page.push_route("/chat")
+
+    async def go_to_teams(e):
+        await page.push_route("/teams")
+
     fav_row = ft.Row(spacing=10)
     render_favorites()
     week_games = games_this_week()
@@ -111,8 +117,10 @@ def home_view(page: ft.Page) -> ft.View:
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
         scroll=ft.ScrollMode.AUTO,     
         navigation_bar=bottom_nav(page, "/home"),
-        appbar=ft.AppBar(
-        ),
+        appbar=ft.AppBar(actions=[
+            ft.IconButton(ft.Icons.CHAT, tooltip="General Chat", on_click=go_to_chat),
+            ft.IconButton(ft.Icons.GROUP, tooltip="Users", on_click=go_to_teams, visible=current_is_admin()),
+        ]),
         controls=[
             ft.Text("My Teams", size=20, weight=ft.FontWeight.BOLD),
             fav_row if favorites else ft.Text("No Teams Favorited Yet, Go to Search Tab To Favorite a Team", color=ft.Colors.GREY_500),
