@@ -1,44 +1,22 @@
 import flet as ft
+from db.favorites import remove_favorite
+from db.games import followed_teams as load_followed_teams
 from nav import bottom_nav
 
 def settings_view(page: ft.Page) -> ft.View:
-    # State: mock followed teams replace with for loop that goes through users followed teams list
-    followed_teams = [
-        {"id": "1", "name": "Miami Dolphins", "league": "NFL"},
-        {"id": "2", "name": "Pittsburgh Steelers", "league": "NFL"},
-        {"id": "3", "name": "Tampa Bay Buccaneers", "league": "NFL"},
-        {"id": "4", "name": "Jacksonville Jaguars", "league": "NFl"},
-    ]
-    #n=0
-    #for team in user.followed_teams:
-    #   followed_teams.append(n, team, "NFL")
-
-    new_team_input = ft.TextField(
-        hint_text="Add team name...",
-        expand=True,
-        dense=True,
-    )
+    # The signed-in user's followed teams, from user_favorites
+    followed_teams = load_followed_teams()
 
     teams_list_column = ft.Column(spacing=10, scroll=ft.ScrollMode.ADAPTIVE)
 
-    def remove_team(team_id: str):
+    def remove_team(team_id: int):
         nonlocal followed_teams
-        followed_teams = [t for t in followed_teams if t["id"] != team_id]
-        # user.remove_team(team)
-        render_teams()
-
-    def add_team(e):
-        #leaving this in but i dont know if we will be adding teams in settings
-        val = new_team_input.value.strip()
-        if not val:
+        try:
+            remove_favorite(team_id)
+        except Exception as err:
+            page.show_dialog(ft.SnackBar(ft.Text(getattr(err, "message", str(err)))))
             return
-        # user.add_team(team)
-        followed_teams.append({
-            "id": str(len(followed_teams) + 1),
-            "name": val,
-            "league": "Custom",
-        })
-        new_team_input.value = ""
+        followed_teams = [t for t in followed_teams if t["id"] != team_id]
         render_teams()
 
     def build_team_row(team: dict) -> ft.Container:
@@ -53,12 +31,14 @@ def settings_view(page: ft.Page) -> ft.View:
                     ft.Row(
                         spacing=12,
                         controls=[
-                            ft.Icon(ft.Icons.SPORTS_FOOTBALL, color=ft.Colors.AMBER_400),
+                            ft.Image(src=team["logo_url"], width=32, height=32) if team["logo_url"]
+                            else ft.Icon(ft.Icons.SPORTS_FOOTBALL, color=ft.Colors.AMBER_400),
                             ft.Column(
                                 spacing=2,
                                 controls=[
-                                    ft.Text(team["name"], size=16, weight=ft.FontWeight.W_600),
-                                    ft.Text(team["league"], size=12, color=ft.Colors.GREY_400),
+                                    ft.Text(team["display_name"], size=16, weight=ft.FontWeight.W_600),
+                                    ft.Text("NFL" if team["league"] == "nfl" else "College",
+                                            size=12, color=ft.Colors.GREY_400),
                                 ],
                             ),
                         ],
@@ -93,11 +73,6 @@ def settings_view(page: ft.Page) -> ft.View:
     return ft.View(
         route="/settings",
         navigation_bar=bottom_nav(page, "/settings"),
-        appbar=ft.AppBar(
-            title=ft.Text("Settings - Followed Teams"),
-            center_title=False,
-            bgcolor=ft.Colors.SURFACE_CONTAINER_HIGHEST,
-        ),
         controls=[
             ft.Container(
                 width=600,
@@ -106,12 +81,6 @@ def settings_view(page: ft.Page) -> ft.View:
                     spacing=20,
                     controls=[
                         ft.Text("Manage Followed Teams", size=22, weight=ft.FontWeight.BOLD),
-                        ft.Row(
-                            controls=[
-                                new_team_input,
-                                ft.FilledButton("Add", icon=ft.Icons.ADD, on_click=add_team),
-                            ]
-                        ),
                         ft.Divider(color=ft.Colors.GREY_800),
                         teams_list_column,
                     ],
