@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 from db.favorites import current_user_id
 from supabase_client import supabase
@@ -40,3 +40,17 @@ def upcoming_games(league=None, limit=50):
     if league:
         query = query.eq("league", league)
     return query.order("start_time").limit(limit).execute().data
+
+def games_this_week(limit=50):
+    now = datetime.now(timezone.utc)
+    return (
+        supabase.table("my_followed_games")
+        .select("*")
+        .eq("state", "pre")
+        .gte("start_time", now.isoformat())
+        .lt("start_time", (now + timedelta(days=7)).isoformat())
+        .order("start_time")
+        .limit(limit)
+        .execute()
+        .data
+    )

@@ -1,13 +1,28 @@
 import flet as ft
 
+<<<<<<< HEAD
+from home import home_view
+from settings import settings_view
+from signin import signin_view
+from signup import signup_view
+from supabase_client import supabase
+from search import search_view
+
+=======
 from admin_users import users_view
 from chat import chat_view
 from db.admin import current_is_admin, forget_role
 from signin import signin_view
 from signup import signup_view
 from supabase_client import close_client, supabase
+>>>>>>> main
 
 PUBLIC_ROUTES = ["/", "/signup"]
+TAB_VIEWS = {
+    "/home": home_view,
+    "/search": search_view,
+    "/settings": settings_view,
+}
 
 def main(page: ft.Page):
     page.theme_mode = ft.ThemeMode.DARK
@@ -37,6 +52,10 @@ def main(page: ft.Page):
         page.route = route
 
         page.views.clear()
+<<<<<<< HEAD
+        if page.route in TAB_VIEWS:
+            page.views.append(TAB_VIEWS[page.route](page))
+=======
         if page.route in ("/home", "/chat", "/teams"):
             # Temporary placeholder until home screen is implemented
             page.views.append(ft.View(route="/home", controls=[
@@ -51,12 +70,15 @@ def main(page: ft.Page):
             elif page.route == "/teams":
                 # Admins manage users here instead of following teams
                 page.views.append(users_view(page))
+>>>>>>> main
         else:
             page.views.append(signin_view(page))
             if page.route == "/signup":
                 page.views.append(signup_view(page))
         page.update()
 
+<<<<<<< HEAD
+=======
     async def go_to_chat(e):
         await page.push_route("/chat")
 
@@ -67,6 +89,7 @@ def main(page: ft.Page):
         # "local" signs out this window only, not the user's other devices
         supabase.auth.sign_out({"scope": "local"})
         await page.push_route("/")
+>>>>>>> main
 
     async def view_pop(e):
         page.views.pop()
