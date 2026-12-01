@@ -1,5 +1,5 @@
 import flet as ft
-
+from nav import bottom_nav
 
 def settings_view(page: ft.Page) -> ft.View:
     # State: mock followed teams replace with for loop that goes through users followed teams list
@@ -78,7 +78,7 @@ def settings_view(page: ft.Page) -> ft.View:
         if not followed_teams:
             teams_list_column.controls.append(
                 ft.Container(
-                    alignment=ft.alignment.center,
+                    alignment=ft.Alignment.CENTER,
                     padding=30,
                     content=ft.Text("No followed teams yet.", color=ft.Colors.GREY_500, size=15),
                 )
@@ -89,32 +89,33 @@ def settings_view(page: ft.Page) -> ft.View:
         page.update()
 
     # Layout assembly
-    page.add(
-        ft.AppBar(
+    render_teams()
+    return ft.View(
+        route="/settings",
+        navigation_bar=bottom_nav(page, "/settings"),
+        appbar=ft.AppBar(
             title=ft.Text("Settings - Followed Teams"),
             center_title=False,
             bgcolor=ft.Colors.SURFACE_CONTAINER_HIGHEST,
         ),
-        ft.Container(
-            width=600,
-            padding=20,
-            content=ft.Column(
-                spacing=20,
-                controls=[
-                    ft.Text("Manage Followed Teams", size=22, weight=ft.FontWeight.BOLD),
-                    ft.Row(
-                        controls=[
-                            new_team_input,
-                            ft.FilledButton("Add", icon=ft.Icons.ADD, on_click=add_team),
-                        ]
-                    ),
-                    ft.Divider(color=ft.Colors.GREY_800),
-                    teams_list_column,
-                ],
+        controls=[
+            ft.Container(
+                width=600,
+                padding=20,
+                content=ft.Column(
+                    spacing=20,
+                    controls=[
+                        ft.Text("Manage Followed Teams", size=22, weight=ft.FontWeight.BOLD),
+                        ft.Row(
+                            controls=[
+                                new_team_input,
+                                ft.FilledButton("Add", icon=ft.Icons.ADD, on_click=add_team),
+                            ]
+                        ),
+                        ft.Divider(color=ft.Colors.GREY_800),
+                        teams_list_column,
+                    ],
+                ),
             ),
-        ),
+        ],
     )
-    render_teams()
-
-    if __name__ == "__main__":
-        ft.app(target=settings_view)

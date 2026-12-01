@@ -12,7 +12,7 @@ def signup_view(page: ft.Page) -> ft.View:
 
     async def sign_up(e):
         try:
-            supabase.auth.sign_up({
+            res = supabase.auth.sign_up({
                 "email": email.value,
                 "password": password.value,
                 "options": {"data": {"username": username.value}},
@@ -23,6 +23,12 @@ def signup_view(page: ft.Page) -> ft.View:
                 error.value = "Username must be 3-24 characters and not already taken"
             else:
                 error.value = err.message
+            error.update()
+            return
+        if res.session is None:
+            # Email confirmation is on: no session until the user clicks the link
+            error.value = "Check your email to confirm your account, then sign in"
+            error.color = ft.Colors.GREEN_400
             error.update()
             return
         await page.push_route("/home")

@@ -1,10 +1,19 @@
 import flet as ft
 
+from home import home_view
+from settings import settings_view
 from signin import signin_view
 from signup import signup_view
 from supabase_client import supabase
+from search import search_view
+
 
 PUBLIC_ROUTES = ["/", "/signup"]
+TAB_VIEWS = {
+    "/home": home_view,
+    "/search": search_view,
+    "/settings": settings_view,
+}
 
 def main(page: ft.Page):
     page.theme_mode = ft.ThemeMode.DARK
@@ -26,21 +35,14 @@ def main(page: ft.Page):
         page.route = route
 
         page.views.clear()
-        if page.route == "/home":
-            # Temporary placeholder until home screen is implemented
-            page.views.append(ft.View(route="/home", controls=[
-                ft.Text("Signed in!"),
-                ft.Button("Sign Out", on_click=sign_out),
-            ]))
+        if page.route in TAB_VIEWS:
+            page.views.append(TAB_VIEWS[page.route](page))
         else:
             page.views.append(signin_view(page))
             if page.route == "/signup":
                 page.views.append(signup_view(page))
         page.update()
 
-    async def sign_out(e):
-        supabase.auth.sign_out()
-        await page.push_route("/")
 
     async def view_pop(e):
         page.views.pop()
