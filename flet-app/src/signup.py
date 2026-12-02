@@ -15,7 +15,7 @@ def signup_view(page: ft.Page) -> ft.View:
             res = supabase.auth.sign_up({
                 "email": email.value,
                 "password": password.value,
-                "options": {"data": {"username": username.value}},
+                "options": {"data": {"username": username.value}},  # saves the username to the user's account
             })
         except AuthApiError as err:
             # The trigger's insert fails if the username is taken or not 3-24 chars
@@ -28,7 +28,7 @@ def signup_view(page: ft.Page) -> ft.View:
         if res.session is None:
             # Email confirmation is on: no session until the user clicks the link
             error.value = "Check your email to confirm your account, then sign in"
-            error.color = ft.Colors.GREEN_400
+            error.color = ft.Colors.GREEN_400  # green since this is a success message
             error.update()
             return
         await page.push_route("/home")

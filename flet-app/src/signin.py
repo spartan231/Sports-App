@@ -13,10 +13,10 @@ def signin_view(page: ft.Page) -> ft.View:
         try:
             supabase.auth.sign_in_with_password({"email": email.value, "password": password.value})
         except AuthApiError as err:
-            error.value = err.message
+            error.value = err.message  # shows the error message, e.g. wrong password
             error.update()
             return
-        await page.push_route("/home")
+        await page.push_route("/home")  # goes to home page after a successful sign in
 
     async def go_to_signup(e):
         await page.push_route("/signup")
