@@ -109,7 +109,7 @@ def home_view(page: ft.Page) -> ft.View:
     def close_alert(e):
         game_alert.visible = False
         page.update()
-
+    # Alert for upcoming games this week. Small closable banner at the top of the home page
     game_alert = ft.Container(
         visible=bool(week_games),
         padding=ft.Padding.symmetric(horizontal=14, vertical=10),
@@ -152,6 +152,7 @@ def home_view(page: ft.Page) -> ft.View:
             ft.IconButton(ft.Icons.GROUP, tooltip="Users", on_click=go_to_teams, visible=current_is_admin()),
         ]),
         controls=[
+            # Display the upcoming games alert if there are any games this week
             game_alert,
             ft.Text("My Teams", size=20, weight=ft.FontWeight.BOLD),
             fav_row if favorites else ft.Text("No Teams Favorited Yet, Go to Search Tab To Favorite a Team", color=ft.Colors.GREY_500),
