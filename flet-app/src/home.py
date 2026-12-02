@@ -7,36 +7,36 @@ from db.standings import group_standings
 
 
 def home_view(page: ft.Page) -> ft.View:
-    favorites = followed_teams()
-    selected_id = favorites[0]["id"] if favorites else None
+    favorites = followed_teams()  # loads the 5 favorited teams
+    selected_id = favorites[0]["id"] if favorites else None  # auto selects first option
 
 
     def team_logo(url, size=24):
-        return ft.Image(src=url, width=size, height=size) if url else ft.Icon(ft.Icons.SPORTS_FOOTBALL, size=size)
+        return ft.Image(src=url, width=size, height=size) if url else ft.Icon(ft.Icons.SPORTS_FOOTBALL, size=size)  # team logo
 
 
-    def fav_chip(team): 
-        is_selected = team["id"] == selected_id
+    def fav_chip(team):
+        is_selected = team["id"] == selected_id    # toggle to only show the data for the currently selected team
         return ft.Container(
-            expand=True,
+            expand=True,  # resizes to fit full screen
             padding=8,
             border_radius=12,
             bgcolor=ft.Colors.AMBER_700 if is_selected else ft.Colors.GREY_900,
-            on_click=lambda e, t=team: select_team(t),
+            on_click=lambda e, t=team: select_team(t),  # t=team so each chip selects its own team
             content=ft.Column(
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 spacing=6,
                 controls=[
-                    ft.Image(src=team["logo_url"], height=36, fit=ft.BoxFit.CONTAIN) if team["logo_url"]
+                    ft.Image(src=team["logo_url"], height=36, fit=ft.BoxFit.CONTAIN) if team["logo_url"]    # team logo if exists, otherwise default football icon
                     else ft.Icon(ft.Icons.SPORTS_FOOTBALL, size=40),
-                    ft.Text(team["abbreviation"] or team["display_name"], size=12, weight=ft.FontWeight.BOLD, max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
+                    ft.Text(team["abbreviation"] or team["display_name"], size=12, weight=ft.FontWeight.BOLD, max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),  # team name text
                 ],
             ),
         )
-    
-    def standing_rows(row): 
-        is_selected = row["team_id"] == selected_id
-        record = f"{row['wins']}-{row['losses']}" + (f"-{row['ties']}" if row["ties"] else "")
+
+    def standing_rows(row):
+        is_selected = row["team_id"] == selected_id   # same toggle var
+        record = f"{row['wins']}-{row['losses']}" + (f"-{row['ties']}" if row["ties"] else "")  # teams win record
 
         return ft.Container(
             padding=ft.Padding.symmetric(horizontal=12, vertical=6),
@@ -45,16 +45,16 @@ def home_view(page: ft.Page) -> ft.View:
             content=ft.Row(
                 spacing=10,
                 controls=[
-                    ft.Text(str(row["group_rank"]), width=24, weight=ft.FontWeight.BOLD),
-                    team_logo(row["teams"]["logo_url"]),
-                    ft.Text(row["teams"]["display_name"], expand=True, max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
-                    ft.Text(record),
+                    ft.Text(str(row["group_rank"]), width=24, weight=ft.FontWeight.BOLD),   # team rank
+                    team_logo(row["teams"]["logo_url"]),   # team logo
+                    ft.Text(row["teams"]["display_name"], expand=True, max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),  # team name
+                    ft.Text(record),  # team record
                 ],
             ),
         )
 
     def game_card(game):
-        kickoff = datetime.fromisoformat(game["start_time"]).astimezone()
+        kickoff = datetime.fromisoformat(game["start_time"]).astimezone()  # converts to local time
         return ft.Card(
             content=ft.Container(
                 padding=12,
@@ -84,17 +84,17 @@ def home_view(page: ft.Page) -> ft.View:
             standings_title.value = "Standings"
             standings_col.controls = [ft.Text("Favorite a team to see standings", color=ft.Colors.GREY_500)]
             return
-        name, rows = group_standings(selected_id)
+        name, rows = group_standings(selected_id)  # standings for the selected team's group
         standings_title.value = name or "Standings"
         standings_col.controls = [standing_rows(r) for r in rows] or [ft.Text("No standings yet", color=ft.Colors.GREY_500)]
 
 
     def select_team(team):
-        nonlocal selected_id
+        nonlocal selected_id  # lets this function change selected_id
         selected_id = team["id"]
         render_favorites()
         render_standings()
-        page.update()
+        page.update()  # refreshes the screen
 
     async def go_to_chat(e):
         await page.push_route("/chat")
@@ -115,18 +115,18 @@ def home_view(page: ft.Page) -> ft.View:
         route="/home",
         padding=16,
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-        scroll=ft.ScrollMode.AUTO,     
+        scroll=ft.ScrollMode.AUTO,
         navigation_bar=bottom_nav(page, "/home"),
         appbar=ft.AppBar(actions=[
             ft.IconButton(ft.Icons.CHAT, tooltip="General Chat", on_click=go_to_chat),
-            ft.IconButton(ft.Icons.GROUP, tooltip="Users", on_click=go_to_teams, visible=current_is_admin()),
+            ft.IconButton(ft.Icons.GROUP, tooltip="Users", on_click=go_to_teams, visible=current_is_admin()),  # admin only
         ]),
         controls=[
             ft.Text("My Teams", size=20, weight=ft.FontWeight.BOLD),
             fav_row if favorites else ft.Text("No Teams Favorited Yet, Go to Search Tab To Favorite a Team", color=ft.Colors.GREY_500),
             ft.Text("Upcoming Games This Week", size=20, weight=ft.FontWeight.BOLD),
             games_col if week_games else ft.Text("No games this week", color=ft.Colors.GREY_500),
-            standings_title, 
+            standings_title,
             standings_col
         ],
     )
