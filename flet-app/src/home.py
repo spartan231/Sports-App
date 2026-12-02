@@ -105,6 +105,36 @@ def home_view(page: ft.Page) -> ft.View:
     fav_row = ft.Row(spacing=10)
     render_favorites()
     week_games = games_this_week()
+
+    def close_alert(e):
+        game_alert.visible = False
+        page.update()
+
+    game_alert = ft.Container(
+        visible=bool(week_games),
+        padding=ft.Padding.symmetric(horizontal=14, vertical=10),
+        border_radius=10,
+        bgcolor=ft.Colors.AMBER_900,
+        content=ft.Row(
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            controls=[
+                ft.Row(
+                    spacing=8,
+                    expand=True,
+                    controls=[
+                        ft.Icon(ft.Icons.NOTIFICATIONS_ACTIVE, color=ft.Colors.AMBER_300, size=20),
+                        ft.Text(
+                            f"{len(week_games)} game{'s' if len(week_games) != 1 else ''} scheduled for your teams this week!",
+                            weight=ft.FontWeight.BOLD,
+                            size=13,
+                            expand=True,
+                        ),
+                    ],
+                ),
+                ft.IconButton(ft.Icons.CLOSE, icon_size=18, on_click=close_alert),
+            ],
+        ),
+    )
     games_col = ft.Column(spacing=6, controls=[game_card(g) for g in week_games])
     standings_title = ft.Text(size=20, weight=ft.FontWeight.BOLD)
     standings_col = ft.Column(spacing=2)
@@ -122,11 +152,13 @@ def home_view(page: ft.Page) -> ft.View:
             ft.IconButton(ft.Icons.GROUP, tooltip="Users", on_click=go_to_teams, visible=current_is_admin()),
         ]),
         controls=[
+            game_alert,
             ft.Text("My Teams", size=20, weight=ft.FontWeight.BOLD),
             fav_row if favorites else ft.Text("No Teams Favorited Yet, Go to Search Tab To Favorite a Team", color=ft.Colors.GREY_500),
             ft.Text("Upcoming Games This Week", size=20, weight=ft.FontWeight.BOLD),
             games_col if week_games else ft.Text("No games this week", color=ft.Colors.GREY_500),
-            standings_title, 
+            standings_title,
             standings_col
+
         ],
     )
