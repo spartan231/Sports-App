@@ -18,7 +18,7 @@ def settings_view(page: ft.Page) -> ft.View:
             return
         followed_teams = [t for t in followed_teams if t["id"] != team_id]
         render_teams()
-
+    #Defines how the teams get displayed on screen
     def build_team_row(team: dict) -> ft.Container:
         return ft.Container(
             bgcolor=ft.Colors.GREY_900,
@@ -31,6 +31,7 @@ def settings_view(page: ft.Page) -> ft.View:
                     ft.Row(
                         spacing=12,
                         controls=[
+                            # Display the team's logo if available, otherwise show a default icon  
                             ft.Image(src=team["logo_url"], width=32, height=32) if team["logo_url"]
                             else ft.Icon(ft.Icons.SPORTS_FOOTBALL, color=ft.Colors.AMBER_400),
                             ft.Column(
@@ -43,6 +44,7 @@ def settings_view(page: ft.Page) -> ft.View:
                             ),
                         ],
                     ),
+                    # Button to remove the team from the followed list
                     ft.IconButton(
                         icon=ft.Icons.DELETE_OUTLINE,
                         icon_color=ft.Colors.RED_400,
